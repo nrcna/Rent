@@ -11,7 +11,7 @@ export default async function Home() {
  return <>
    <div className="wrap hero-shell">
     <section className="hero" style={{backgroundImage:"linear-gradient(90deg,rgba(10,24,43,.91),rgba(10,24,43,.62) 45%,rgba(10,24,43,.06) 100%),url("+photoUrl(photos[0],1800)+")"}}>
-      <div className="hero-copy"><h1>Axtardığın ev<br/> <em>Rent-dədir.</em></h1>
+      <div className="hero-copy"><h1>Axtardığın ev<br/> <em>Just Rentt-dədir.</em></h1>
       <p>Bir neçə günlük istirahət və ya uzunmüddətli yaşayış üçün sənə uyğun evi tap.</p>
       <Link className="button light" href="/elanlar">Elanlara bax <ArrowRight size={18}/></Link></div>
     </section>
