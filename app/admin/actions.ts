@@ -4,18 +4,22 @@ import { redirect } from "next/navigation";
 import { authClient } from "../../lib/supabase";
 import { requireAdmin } from "./access";
 
-export async function requestAdminLink(form: FormData) {
-  const email = String(form.get("email") ?? "").trim();
-  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) redirect("/admin/login?status=invalid");
+export async function signInAdmin(form: FormData) {
+  const username = String(form.get("username") ?? "").trim();
+  const password = String(form.get("password") ?? "");
+  const email = process.env.RENT_ADMIN_AUTH_EMAIL;
   const client = await authClient();
-  const origin = process.env.RENT_SITE_ORIGIN;
-  if (!client || !origin) redirect("/admin/login?status=unavailable");
-  const response = await client.auth.signInWithOtp({
-    email,
-    options: { shouldCreateUser: false, emailRedirectTo: new URL("/admin/callback", origin).href },
-  });
-  if (response.error?.status === 429) redirect("/admin/login?status=limited");
-  redirect("/admin/login?status=sent");
+
+  if (!client || !email) redirect("/justrenttadmin?status=unavailable");
+  if (username !== "renttowner" || !password || password.length > 128) {
+    redirect("/justrenttadmin?status=invalid");
+  }
+
+  const { error } = await client.auth.signInWithPassword({ email, password });
+  if (error?.status === 429) redirect("/justrenttadmin?status=limited");
+  if (error) redirect("/justrenttadmin?status=invalid");
+  await requireAdmin();
+  redirect("/admin");
 }
 
 export async function moderate(form: FormData) {
